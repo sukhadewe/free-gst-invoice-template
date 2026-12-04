@@ -1,0 +1,95 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Free GST Invoice Generator Starter</title>
+  <style>
+    *{box-sizing:border-box}
+    body{font-family:system-ui,-apple-system,sans-serif;background:#f4f6f4;color:#17251e;margin:0;padding:20px}
+    .wrap{max-width:820px;margin:0 auto;background:#fff;border:1px solid #d8dfd9;border-radius:14px;padding:24px}
+    h1{margin:0 0 16px;font-size:22px}
+    .grid{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-bottom:16px}
+    @media(max-width:600px){.grid{grid-template-columns:1fr}}
+    label{display:block;font-size:12px;font-weight:600;color:#4b5a50;margin-bottom:4px}
+    input{width:100%;padding:9px 10px;border:1px solid #cbd5e1;border-radius:8px;font-size:14px}
+    table{width:100%;border-collapse:collapse;margin:16px 0}
+    th,td{border-bottom:1px solid #e2e8f0;padding:8px;text-align:left;font-size:14px}
+    th{background:#f5f8f2}
+    .totals{text-align:right;font-size:15px;line-height:1.8}
+    .actions{display:flex;gap:10px;margin-top:16px;flex-wrap:wrap}
+    button{padding:10px 16px;border-radius:8px;border:0;background:#254a34;color:#fff;font-weight:600;cursor:pointer}
+    .credit{margin-top:20px;padding-top:12px;border-top:1px solid #e2e8f0;font-size:12px;color:#667169;display:flex;justify-content:space-between;flex-wrap:wrap;gap:8px}
+    .credit a{color:#254a34;font-weight:600}
+    @media print{body{background:#fff;padding:0}.wrap{border:0}.actions,.no-print{display:none}}
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <h1>TAX INVOICE</h1>
+    <div class="grid">
+      <div><label>Business Name</label><input id="biz" value="Your Business Name" /></div>
+      <div><label>Customer Name</label><input id="cust" value="Customer Name" /></div>
+      <div><label>Invoice No.</label><input id="invno" value="INV-001" /></div>
+      <div><label>GSTIN (Optional)</label><input id="gstin" placeholder="27XXXXX0000X1Z5" /></div>
+    </div>
+
+    <table>
+      <thead>
+        <tr><th>Description</th><th style="width:80px">Qty</th><th style="width:110px">Rate (₹)</th><th style="width:90px">GST %</th><th style="width:110px">Amount (₹)</th></tr>
+      </thead>
+      <tbody id="rows">
+        <tr>
+          <td><input value="Consulting / Product" /></td>
+          <td><input type="number" class="qty" value="1" min="1" /></td>
+          <td><input type="number" class="rate" value="1000" min="0" /></td>
+          <td><input type="number" class="tax" value="18" min="0" /></td>
+          <td class="amt">1180.00</td>
+        </tr>
+      </tbody>
+    </table>
+
+    <div class="actions">
+      <button type="button" onclick="addRow()">+ Add Item</button>
+      <button type="button" onclick="window.print()">Print / Save PDF</button>
+    </div>
+
+    <div class="totals">
+      <div>Subtotal: ₹ <span id="sub">1000.00</span></div>
+      <div>Total GST: ₹ <span id="gst">180.00</span></div>
+      <div><strong>Grand Total: ₹ <span id="grand">1180.00</span></strong></div>
+    </div>
+
+    <div class="credit no-print">
+      <span>Powered by <a href="https://owninvoice.cloud/" target="_blank" rel="noopener">OwnInvoice — Free Online Invoice Generator</a></span>
+      <span><a href="https://www.hostinger.com/in?REFERRALCODE=1AJAY273" target="_blank" rel="noopener">Host on Hostinger (20% Off)</a></span>
+    </div>
+  </div>
+
+  <script>
+    function calc() {
+      let sub = 0, gst = 0;
+      document.querySelectorAll("#rows tr").forEach(tr => {
+        const q = Number(tr.querySelector(".qty").value) || 0;
+        const r = Number(tr.querySelector(".rate").value) || 0;
+        const t = Number(tr.querySelector(".tax").value) || 0;
+        const base = q * r;
+        const taxAmt = base * (t / 100);
+        sub += base; gst += taxAmt;
+        tr.querySelector(".amt").textContent = (base + taxAmt).toFixed(2);
+      });
+      document.getElementById("sub").textContent = sub.toFixed(2);
+      document.getElementById("gst").textContent = gst.toFixed(2);
+      document.getElementById("grand").textContent = (sub + gst).toFixed(2);
+    }
+    function addRow() {
+      const tr = document.createElement("tr");
+      tr.innerHTML = '<td><input value="Item" /></td><td><input type="number" class="qty" value="1" min="1" /></td><td><input type="number" class="rate" value="0" min="0" /></td><td><input type="number" class="tax" value="18" min="0" /></td><td class="amt">0.00</td>';
+      document.getElementById("rows").appendChild(tr);
+      calc();
+    }
+    document.getElementById("rows").addEventListener("input", calc);
+    calc();
+  </script>
+</body>
+</html>
